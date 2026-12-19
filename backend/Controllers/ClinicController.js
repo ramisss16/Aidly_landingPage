@@ -6,6 +6,7 @@ const generateUniqueId = require("../utils/generateUniqueId");
 const Clinic = require("../models/Clinic");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
+const verificationService = require("../modules/verification/verification.service");
 
 // ================== CLINIC SIGNUP ==================
 exports.signupClinic = async (req, res) => {
@@ -105,10 +106,12 @@ new Clinic({
 });
 
     await clinic.save();
+    const verification = await verificationService.createForApplicant("clinic", clinic);
 
     res.status(201).json({
       success: true,
       message: "Clinic created successfully",
+      verificationStatus: verification.status,
       data: {
         adminId,
         clinicId: clinic._id,
@@ -358,14 +361,16 @@ exports.registerDoctor = async (req, res) => {
       aadhaarDocument: req.files?.aadhaarDocument?.[0]?.path,
       panDocument: req.files?.panDocument?.[0]?.path,
       experienceCertificate: req.files?.experienceCertificate?.[0]?.path,
-      licenseCertificate: req.files?.licenseCertificate?.[0]?.path,
+      qualificationCertificate: req.files?.qualificationCertificate?.[0]?.path,
     });
 
     await doctor.save();
+    const verification = await verificationService.createForApplicant("doctor", doctor);
 
     res.status(201).json({
       success: true,
       message: "Doctor registered successfully",
+      verificationStatus: verification.status,
       data: { doctorId },
     });
   } catch (error) {
@@ -424,15 +429,17 @@ exports.registerManager = async (req, res) => {
 
       photo: req.files?.photo?.[0]?.path ,
       aadhaarDocument: req.files?.aadhaarDocument?.[0]?.path ,
-      panDocument: req.files?.panDocument?.[0]? 
+      panDocument: req.files?.panDocument?.[0]?.path ,
       experienceCertificate: req.files?.experienceCertificate?.[0]?.path ,
     });
 
     await manager.save();
+    const verification = await verificationService.createForApplicant("manager", manager);
 
     res.status(201).json({
       success: true,
       message: "Manager registered successfully",
+      verificationStatus: verification.status,
       data: { managerId },
     });
   } catch (error) {
@@ -500,10 +507,12 @@ exports.registerReceptionist = async (req, res) => {
     });
 
     await receptionist.save();
+    const verification = await verificationService.createForApplicant("receptionist", receptionist);
 
     res.status(201).json({
       success: true,
       message: "Receptionist registered successfully",
+      verificationStatus: verification.status,
       data: { receptionistId },
     });
   } catch (error) {

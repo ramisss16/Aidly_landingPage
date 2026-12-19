@@ -1,12 +1,19 @@
 const Patient = require("../models/Patient");
+const verificationService = require("../modules/verification/verification.service");
 
 // CREATE
 const createPatient = async (req, res) => {
   try {
     const patient = await Patient.create(req.body);
-    res.status(201).json(patient);
+    const verification = await verificationService.createForApplicant("patient", patient);
+    res.status(201).json({
+      ...patient.toObject(),
+      verificationStatus: verification.status,
+    });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    const statusCode =
+      error.code === 11000 ? 409 : error.name === "ValidationError" ? 400 : 500;
+    res.status(statusCode).json({ message: error.message });
   }
 };
 

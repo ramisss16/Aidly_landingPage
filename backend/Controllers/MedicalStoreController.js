@@ -8,6 +8,7 @@ const {
   getVerifiedPhoneFromToken,
   normalizePhoneNumber,
 } = require("../utils/phoneVerification");
+const verificationService = require("../modules/verification/verification.service");
 
 const EMAIL_VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
 const MAX_EMAIL_VERIFICATION_ATTEMPTS = 5;
@@ -162,6 +163,10 @@ exports.registerMedicalStore = async (req, res) => {
       licenseDocument: req.files?.licenseDocument?.[0]?.path,
       storeLogo: req.files?.storeLogo?.[0]?.path,
     });
+    const verification = await verificationService.createForApplicant(
+      "medical-store",
+      medicalStore,
+    );
 
     let verificationEmailSent = true;
     try {
@@ -186,6 +191,7 @@ exports.registerMedicalStore = async (req, res) => {
         ? "Medical store registered successfully"
         : "Medical store registered successfully, but the verification email could not be sent. Request a new code at /api/medical-store/resend-verification.",
       medicalStoreId,
+      verificationStatus: verification.status,
       verificationEmailSent,
       medicalStore: storeResponse,
     });

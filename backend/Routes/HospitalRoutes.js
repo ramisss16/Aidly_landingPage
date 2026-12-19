@@ -3,6 +3,7 @@ const router = express.Router();
 
 const Hospital = require("../models/Hospital");
 const { generateToken, jwtAuthMiddleware } = require("../middleware/jwt");
+const verificationService = require("../modules/verification/verification.service");
 
 /* ======================================================
    HOSPITAL SIGNUP
@@ -13,6 +14,7 @@ router.post("/signup", async (req, res) => {
 
     const newHospital = new Hospital(data);
     const hospital = await newHospital.save();
+    const verification = await verificationService.createForApplicant("hospital", hospital);
 
     // ✅ AUTO LOGIN: generate token
     const payload = {
@@ -24,6 +26,7 @@ router.post("/signup", async (req, res) => {
     res.status(201).json({
       message: "Signup successful",
       token,          // 🔥 VERY IMPORTANT
+      verificationStatus: verification.status,
       hospital
     });
 

@@ -2,6 +2,7 @@ const HospitalAmbulance = require("../models/HospitalAmbulance");
 const bcrypt = require("bcryptjs");
 const generateUniqueId = require("../utils/generateUniqueId");
 const jwt = require("jsonwebtoken");
+const verificationService = require("../modules/verification/verification.service");
 
 exports.registerHospitalAmbulance = async (req, res) => {
   try {
@@ -78,14 +79,20 @@ exports.registerHospitalAmbulance = async (req, res) => {
       password: hashedPassword,
       driverPhoto: req.files?.driverPhoto?.[0]?.path || null,
       driverIdProof: req.files?.driverIdProof?.[0]?.path || null,
+      driverLicense: req.files?.driverLicense?.[0]?.path || null,
       vehicleRegistrationCertificate:
         req.files?.vehicleRegistrationCertificate?.[0]?.path || null,
       vehiclePhoto: req.files?.vehiclePhoto?.[0]?.path || null
     });
+    const verification = await verificationService.createForApplicant(
+      "hospital-ambulance",
+      ambulance,
+    );
 
     res.status(201).json({
       success: true,
       message: "Hospital ambulance registered successfully",
+      verificationStatus: verification.status,
       ambulance
     });
 

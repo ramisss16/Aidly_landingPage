@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const Ambulance = require("../models/Ambulance");
+const verificationService = require("../modules/verification/verification.service");
 
 
 //    ADD AMBULANCE 
@@ -11,9 +12,14 @@ router.post("/add", async (req, res) => {
     const ambulance = new Ambulance(req.body);
 
     const savedAmbulance = await ambulance.save();
+    const verification = await verificationService.createForApplicant(
+      "ambulance",
+      savedAmbulance,
+    );
 
     res.status(201).json({
       message: "Ambulance added successfully",
+      verificationStatus: verification.status,
       ambulance: savedAmbulance
     });
 

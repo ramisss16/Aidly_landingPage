@@ -2,6 +2,7 @@ const OnlineDoctor = require("../models/OnlineDoctor");
 const generateUniqueId = require("../utils/generateUniqueId");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const verificationService = require("../modules/verification/verification.service");
 
 // ================== REGISTER ONLINE DOCTOR ==================
 exports.registerOnlineDoctor = async (req, res) => {
@@ -76,10 +77,12 @@ exports.registerOnlineDoctor = async (req, res) => {
     });
 
     await doctor.save();
+    const verification = await verificationService.createForApplicant("online-doctor", doctor);
 
     res.status(201).json({
       success: true,
       message: "Online doctor registered successfully",
+      verificationStatus: verification.status,
       doctorId,
       doctor,
     });
