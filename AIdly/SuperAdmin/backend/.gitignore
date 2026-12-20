@@ -1,0 +1,41 @@
+# Local environment and credentials
+.env
+.env.*
+.envrc
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs and coverage
+logs/
+*.log
+coverage/
+.nyc_output/
+
+# Generated output and caches
+dist/
+build/
+generated/
+.cache/
+.tmp/
+*.tsbuildinfo
+
+# Local credentials and keys
+.npmrc
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+
+# Local temporary and backup files
+tmp/
+temp/
+*.tmp
+*.bak
